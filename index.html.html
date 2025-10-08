@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificador de Certificados — DEMO</title>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <style>
+        :root {
+            /* Colores modo claro */
+            --primary-color: #157a43;
+            --primary-light: #e6f6ea;
+            --primary-text: #086231;
+            --background: #fafafa;
+            --card-bg: #ffffff;
+            --text-color: #111;
+            --muted-bg: #f3f7f4;
+            --muted-text: #666;
+            --border-color: #e6e6e6;
+            --warning-bg: #fff6c8;
+            --warning-border: #ffd43b;
+            --danger-bg: #ffecec;
+            --danger-border: #ff9b9b;
+            --shadow: 0 6px 20px rgba(16, 24, 40, 0.06);
+            --border-radius: 8px;
+            
+            /* Colores modo oscuro */
+            --dark-bg: #121212;
+            --dark-card: #1e1e1e;
+            --dark-text: #e0e0e0;
+            --dark-muted: #a0a0a0;
+            --dark-border: #333;
+            --dark-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, Arial, sans-serif;
+            background: linear-gradient(180deg, var(--background), #fff);
+            color: var(--text-color);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(180deg, var(--dark-bg), #1a1a1a);
+            color: var(--dark-text);
+        }
+
+        /* Header */
+        header {
+            background: var(--primary-color);
+            color: #fff;
+            padding: 28px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .dark-mode header {
+            background: #0d5c2e;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .logo-container {
+            width: 270px;
+            height: 100px;
+            overflow: hidden;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo {
+            width: 250px;
+            height: 100px;
+            object-fit: cover;
+        }
+
+        .header-text {
+            flex: 1;
+        }
+
+        header h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+            letter-spacing: 0.4px;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 980px;
+            margin: 28px auto;
+            padding: 0 20px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        .dark-mode .card {
+            background: var(--dark-card);
+            box-shadow: var(--dark-shadow);
+        }
+
+        /* Notices */
+        .notice {
+            background: var(--warning-bg);
+            border-left: 4px solid var(--warning-border);
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .dark-mode .notice {
+            background: #332b00;
+            border-left-color: #b39500;
+            color: #ffea9d;
+        }
+
+        .danger {
+            background: var(--danger-bg);
+            border-left: 4px solid var(--danger-border);
+            padding: 16px;
+        }
+
+        .dark-mode .danger {
+            background: #331a1a;
+            border-left-color: #cc6666;
+            color: #ffb3b3;
+        }
+
+        /* Forms */
+        .form-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .dark-mode input[type="text"] {
+            background: var(--dark-card);
+            border-color: var(--dark-border);
+            color: var(--dark-text);
+        }
+
+        .btn {
+            padding: 12px 18px;
+            border-radius: var(--border-radius);
+            border: 0;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #0f6a38;
+        }
+
+        .dark-mode .btn-primary {
+            background: #0d5c2e;
+        }
+
+        .dark-mode .btn-primary:hover:not(:disabled) {
+            background: #0a4a25;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 14px 20px;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-download::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,128L48,144C96,160,192,192,288,186.7C384,181,480,139,576,138.7C672,139,768,181,864,181.3C960,181,1056,139,1152,138.7C1248,139,1344,181,1392,202.7L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+            opacity: 0.3;
+        }
+
+        .download-icon {
+            font-size: 18px;
+        }
+
+        .download-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Tables - MEJORAS RESPONSIVE */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 18px;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .dark-mode .table-container {
+            border-color: var(--dark-border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .dark-mode th, .dark-mode td {
+            border-bottom-color: var(--dark-border);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--muted-text);
+        }
+
+        .dark-mode th {
+            color: var(--dark-muted);
+        }
+
+        /* Utility classes */
+        .text-muted {
+            color: var(--muted-text);
+        }
+
+        .dark-mode .text-muted {
+            color: var(--dark-muted);
+        }
+
+        .text-small {
+            font-size: 13px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: var(--primary-light);
+            color: var(--primary-text);
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .dark-mode .badge {
+            background: #0d3a1f;
+            color: #4cd080;
+        }
+
+        .label {
+            color: #4b5563;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .dark-mode .label {
+            color: #c0c0c0;
+        }
+
+        /* Layout components */
+        .top-row {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .institution-card {
+            background: #fff;
+            padding: 16px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.04);
+            min-width: 240px;
+        }
+
+        .dark-mode .institution-card {
+            background: #252525;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .result-details {
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .result-section {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .qr-section {
+            width: 220px;
+        }
+
+        .validation-section {
+            min-width: 200px;
+        }
+
+        .qr-box {
+            width: 110px;
+            height: 110px;
+            background: #fff;
+            border: 1px dashed #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .dark-mode .qr-box {
+            background: #252525;
+            border-color: #555;
+        }
+
+        .footer-content {
+            max-width: 980px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .demo-watermark {
+            position: fixed;
+            right: 12px;
+            bottom: 12px;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            border-radius: var(--border-radius);
+            font-size: 12px;
+        }
+
+        .dark-mode .demo-watermark {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Recaptcha container */
+        .recaptcha-container {
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--muted-bg);
+            border-radius: var(--border-radius);
+            text-align: center;
+        }
+
+        .dark-mode .recaptcha-container {
+            background: #252525;
+        }
+
+        .recaptcha-note {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--muted-text);
+        }
+
+        .dark-mode .recaptcha-note {
+            color: var(--dark-muted);
+        }
+
+        /* Responsive - MEJORAS PARA TABLA EN MÓVILES */
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .top-row {
+                flex-direction: column;
+            }
+            
+            .institution-card {
+                width: 100%;
+            }
+            
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .theme-toggle {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-bottom: 16px;
+                align-self: flex-end;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .logo-container {
+                margin-bottom: 10px;
+            }
+            
+            /* Mejoras específicas para tabla en móviles */
+            .table-container {
+                border: none;
+                margin-top: 16px;
+            }
+            
+            table {
+                min-width: 700px; /* Ancho mínimo para mantener legibilidad */
+            }
+            
+            th, td {
+                padding: 10px 8px;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+            
+            .result-details {
+                flex-direction: column;
+                gap: 16px;
+            }
+            
+            .qr-section, .validation-section {
+                width: 100%;
+            }
+            
+            .qr-box {
+                width: 100px;
+                height: 100px;
+            }
+        }
+
+        /* Estilos adicionales para pantallas muy pequeñas */
+        @media (max-width: 480px) {
+            th, td {
+                padding: 8px 6px;
+                font-size: 12px;
+            }
+            
+            .card {
+                padding: 16px;
+            }
+            
+            .result-section, .qr-section, .validation-section {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <button class="theme-toggle" id="themeToggle" aria-label="Cambiar modo claro/oscuro">🌙</button>
+        <div class="header-content">
+            <div class="logo-container">
+                <img src="SUNEDU.svg.png" 
+                     alt="Logo CICAT" class="logo">
+            </div>
+            <div class="header-text">
+                <h1>UNIVERSIDAD O CICAT CARLOS </h1>
+                <div class="header-subtitle">Prototipo estático para evaluación: <strong>No es un certificado válido</strong> </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="notice card">
+            <strong>Objetivo de esta WEB SIMPLE</strong> Mostrar los elementos mínimos que se esperan en una verificación oficial: identidad de la institución, RUC, enlace al PDF firmado, QR, fecha, número de certificado y comprobante fiscal.
+        </div>
+
+        <section class="card">
+            <div class="top-row">
+                <div class="search-section" style="flex: 1;">
+                    <div class="label">Buscar certificado por DNI o Código</div>
+                    <form id="searchForm" class="form-row">
+                        <input id="query" type="text" placeholder="Ej: 73219554 o 2025125" aria-label="Número de documento" />
+                        <button type="button" class="btn btn-primary" id="btnSearch" disabled>Buscar</button>
+                    </form>
+                    <div class="recaptcha-container">
+                        <div class="g-recaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI" data-callback="enableSearch"></div>
+                        <div class="recaptcha-note">Este es un reCAPTCHA de prueba. Puedes usar cualquier valor.</div>
+                    </div>
+                    <div class="text-muted text-small" style="margin-top: 10px;">
+                        Demostración: ingresa <strong>73219554</strong> para ver un resultado de ejemplo.
+                    </div>
+                </div>
+                <div class="institution-card">
+                    <div style="font-weight: 700;">Institución:</div>
+                    <div class="text-small">CENTRO DE CAPACITACIÓN CICAT (demo)</div>
+                    <div style="height: 8px"></div>
+                    <div class="text-small">RUC: <strong>20-XXXXXXX</strong></div>
+                    <div class="text-small">Dirección: Av. Ejemplo 123, Lima</div>
+                    <div style="height: 8px"></div>
+                    <div class="text-small">Contacto: certif-demo@cicat.example</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="resultArea" class="card" style="display:none">
+            <div class="result-header">
+                <div>
+                    <div style="font-size: 16px; font-weight: 700;">Resultado de búsqueda</div>
+                    <div class="text-muted text-small">Verificación básica (demo)</div>
+                </div>
+                <div class="text-center">
+                    <div class="badge">VERIFICADO (DEMO)</div>
+                </div>
+            </div>
+
+            <!-- CONTENEDOR RESPONSIVE PARA LA TABLA -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>DNI</th>
+                            <th>Nombre</th>
+                            <th>Mención</th>
+                            <th>Modalidad</th>
+                            <th>Inicio</th>
+                            <th>Término</th>
+                            <th>Expedición</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td id="r_codigo">2025125</td>
+                            <td id="r_dni">73219554</td>
+                            <td id="r_nombre">LENIN KERENSKY BARZOLA YUPANQUI</td>
+                            <td id="r_mencion">ADMINISTRACION DE EMPRESAS</td>
+                            <td id="r_modalidad">ESPECIALIZACION</td>
+                            <td id="r_inicio">2024-07-01</td>
+                            <td id="r_termino">2025-06-30</td>
+                            <td id="r_expedicion">2025-07-02</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="result-details">
+                <div class="result-section">
+                    <div class="label">Documento PDF</div>
+                    <div style="margin-top: 8px;">
+                        <a id="pdfLink" href="#" download class="btn-download">
+                            <span class="download-icon"></span>
+                            <span class="download-text">Descargar PDF (DEMO)</span>
+                        </a>
+                        <div class="text-muted text-small" style="margin-top: 8px;">
+                            Este PDF es un ejemplar de muestra. Un certificado real debe contener una firma digital o un sello escaneado con código verificable.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="qr-section">
+                    <div class="label">Código QR</div>
+                    <div class="qr-box" id="qrArea">QR DEMO</div>
+                </div>
+
+                <div class="validation-section">
+                    <div class="label">Validación técnica</div>
+                    <div class="text-small" style="margin-top: 8px;">
+                        <ul style="padding-left: 16px; margin: 0;">
+                            <li>Firma digital: <strong>NO</strong> (DEMO)</li>
+                            <li>Hash / Código único: <strong>2025-125-73219554</strong></li>
+                            <li>Factura emitida: <strong>SÍ / N° F-000123</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 14px; border-top: 1px solid var(--border-color); padding-top: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                <div class="text-small">Contacto verificación: certif-demo@cicat.example | Tel: (01) 000-0000</div>
+                <div class="text-muted text-small">Advertencia: Esta página es una demostración y no constituye un documento oficial.</div>
+            </div>
+        </section>
+
+        <section id="notFound" class="card danger" style="display:none">
+            <div style="font-weight: 700;">No se encontró certificado</div>
+            <div class="text-small">
+                Si crees que esto es un error, solicita al emisor el número de certificado exacto, el PDF firmado y la factura de pago. No realices pagos sin esos documentos.
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="label">Lista de comprobación que un certificado legítimo debe incluir</div>
+            <ul style="margin-top: 8px;">
+                <li class="text-small">Correo institucional con terminacion de dominio ".Edu.Pe"</li>
+                <li class="text-small">Certificacion SSL vigente expedida por la Institucion</li>
+                <li class="text-small">Nombre completo del titular y DNI/RUC</li>
+                <li class="text-small">Número o código único del certificado</li>
+                <li class="text-small">PDF con firma digital o sello escaneado + QR</li>
+                <li class="text-small">Resolución o autorización de SUNEDU/SINEACE si aplica</li>
+                <li class="text-small">Comprobante de pago (boleta/factura) con RUC</li>
+                <li class="text-small">Datos de contacto institucional verificables</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer style="max-width: 980px; margin: 18px auto; padding: 12px 20px; color: var(--muted-text); font-size: 13px;">
+        <div class="footer-content">
+            <div>Demo de verificador • Uso: comparar y exigir documentación oficial</div>
+            <div class="text-muted text-small">Importante: No generar ni usar para falsificar certificados.</div>
+        </div>
+    </footer>
+
+    <div class="demo-watermark">WEB — No válido legalmente</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const btn = document.getElementById('btnSearch');
+            const query = document.getElementById('query');
+            const resultArea = document.getElementById('resultArea');
+            const notFound = document.getElementById('notFound');
+            const pdfLink = document.getElementById('pdfLink');
+            const themeToggle = document.getElementById('themeToggle');
+            
+            // Verificar si el usuario prefiere el modo oscuro
+            if (localStorage.getItem('darkMode') === 'enabled' || 
+                (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches && !localStorage.getItem('darkMode'))) {
+                document.body.classList.add('dark-mode');
+                themeToggle.textContent = '☀️';
+            }
+            
+            // Función para habilitar búsqueda después del reCAPTCHA
+            window.enableSearch = function() {
+                btn.disabled = false;
+            };
+            
+            // Demo search functionality
+            function performSearch() {
+                const value = query.value.trim();
+                
+                // Demo: only the example DNI shows result
+                if (value === '73219554' || value === '2025125') {
+                    notFound.style.display = 'none';
+                    resultArea.style.display = 'block';
+                    // PDF link points to a local sample file (not included)
+                    pdfLink.href = '#ejemplo-certificado.pdf';
+                } else {
+                    resultArea.style.display = 'none';
+                    notFound.style.display = 'block';
+                }
+            }
+            
+            // Event listeners
+            btn.addEventListener('click', performSearch);
+            
+            query.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            // Toggle tema oscuro/claro
+            themeToggle.addEventListener('click', function() {
+                document.body.classList.toggle('dark-mode');
+                if (document.body.classList.contains('dark-mode')) {
+                    themeToggle.textContent = '☀️';
+                    localStorage.setItem('darkMode', 'enabled');
+                } else {
+                    themeToggle.textContent = '🌙';
+                    localStorage.setItem('darkMode', 'disabled');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
